@@ -1,7 +1,7 @@
 ---
 name: competition-eligibility-preflight
 description: Verify a competition, hackathon, or contest from its official source before committing time or money. Check Indonesia eligibility, KYC, fees and payment requirements, account requirements, deadlines, submission format, and AI-use rules, then produce a GO / NO-GO decision with reasons. Never claim eligibility before every critical requirement is checked.
-version: 1.0.0
+version: 2.0.0
 ---
 
 # Competition Eligibility Preflight
@@ -96,3 +96,52 @@ Next step if GO: <smallest concrete step>
 ## Success criteria
 
 Preflight is complete when: the official source and rules URLs are recorded, every checklist section is answered or explicitly marked unverified, and a GO / NO-GO / GO WITH CONDITIONS decision with reasons is delivered. Anything less is a partial report and must be labeled as such.
+
+## v2.0 additions
+
+### Eligible vs excluded vs unverified
+
+- **Excluded**: the official rules explicitly bar the user's country, residency, age, or status. Decision: NO-GO.
+- **Eligible**: the official rules explicitly allow the user's situation, or define eligibility in terms the user verifiably meets (e.g. "18+, worldwide except <list>" and Indonesia is not on the list, with residency wording checked). Only this state can support GO.
+- **Unverified**: Indonesia simply is not mentioned, the exclusion list could not be read in full, or wording is ambiguous. Absence from a banned list is NOT automatic proof of acceptance when the full rules were not read. Decision: NEEDS VERIFICATION, never GO.
+- Record which state applies and the exact quoted wording behind it.
+
+### Residency, citizenship, age, participant status
+
+- Check whether rules key on residency (where you live), citizenship (passport), or tax residency; they are different gates. The AWS Amplify Your Ideas exclusion, for example, keyed on living in listed countries including Indonesia.
+- Verify age minimum, student/employee status, professional vs amateur, individual vs team, and any "one entry per person" limit against the user's actual status.
+- If a status claim would be needed at finalist verification, it must be true and documentable; never advise misrepresenting residency or status.
+
+### Payout verification for Indonesia
+
+- Confirm the payout method can reach Indonesia: bank transfer (SWIFT/IBAN requirements), PayPal availability, crypto network, gift cards/credits only.
+- Check prize-claim requirements: tax forms, ID documents, claim deadline, and whether unclaimed prizes are forfeited.
+- Credits-only or region-locked prizes must be valued honestly, not at face value.
+- If payout route is not stated in official rules, mark unverified.
+
+### Cost separation
+
+Report three separate figures, never one blended "free":
+- **Registration cost**: entry fee, platform fee, later-stage/finalist fees.
+- **Operational cost**: accounts, APIs, cloud usage, tools, shipping, travel — what building and submitting actually costs.
+- **Prize-claim cost**: verification, tax, transfer fees, or purchases required to receive the prize.
+Each figure is verified from official sources or marked unverified. "No purchase necessary" covers entry only, not operations.
+
+### AI, disclosure, originality, IP ownership
+
+- AI use: allowed, banned, or allowed with disclosure — quote the rule. Check whether disclosure must appear in the submission itself.
+- Originality: new work only, built during window, prior publication bans, reuse of the user's existing projects.
+- IP ownership: who owns the submitted work, what license the organizer receives, whether entry grants perpetual/promotional rights, and open-source requirements.
+- If IP terms transfer ownership broadly, flag it as a material condition before GO.
+
+### Evidence record
+
+- Save for every preflight: official competition URL, official rules URL, date checked, and the quoted wording for eligibility, deadline, fees, AI, and IP conclusions.
+- Each conclusion in the report cites its evidence URL. A conclusion without a URL is labeled unverified.
+- Re-check rules before submission if time has passed; rules pages carry update dates — record the version read.
+
+### GO gate (hardened)
+
+- GO requires every critical requirement verified: eligibility state = eligible, residency/status fit, payout route, all three cost figures, deadline, submission format, AI rules, IP terms.
+- Any critical item unverified => NEEDS VERIFICATION with the missing items named. Any hard exclusion => NO-GO.
+- GO WITH CONDITIONS is only for user actions (free account creation, approving a stated fee), never for unverified rules.
