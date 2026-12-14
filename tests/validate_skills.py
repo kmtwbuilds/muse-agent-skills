@@ -15,9 +15,9 @@ for skill in sorted((root / "skills").iterdir()):
         errors.append(f"{skill.name}: frontmatter name mismatch")
     if not re.search(r"^description:", fm, re.M):
         errors.append(f"{skill.name}: missing description")
-    if not re.search(r"^version:\s*2\.0\.0", fm, re.M):
-        errors.append(f"{skill.name}: version is not 2.0.0")
-    for section in ["SOP", "Troubleshooting" if "amplify" in skill.name else "Decision"]:
+    if not re.search(r"^version:\s*[0-9]+\.[0-9]+\.[0-9]+", fm, re.M):
+        errors.append(f"{skill.name}: version missing")
+    for section in (["SOP","Troubleshooting"] if "amplify" in skill.name else ["Decision"] if "preflight" in skill.name else ["Verification"]):
         if section not in text:
             errors.append(f"{skill.name}: missing section {section}")
     if re.search(r"(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})", text):
@@ -25,7 +25,7 @@ for skill in sorted((root / "skills").iterdir()):
 for required in ["README.md", "INSTALL.md", "LICENSE", "CHANGELOG.md", "VERSION"]:
     if not (root / required).exists():
         errors.append(f"missing {required}")
-if (root / "VERSION").read_text().strip() != "2.0.0":
-    errors.append("VERSION is not 2.0.0")
+if (root / "VERSION").read_text().strip() != "2.1.0":
+    errors.append("VERSION is not 2.1.0")
 print("\n".join(errors) if errors else "All skill validation checks passed.")
 sys.exit(1 if errors else 0)

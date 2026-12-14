@@ -10,6 +10,9 @@ Deploy, redeploy, rollback, and verify web apps on AWS Amplify Hosting: setup, G
 ### competition-eligibility-preflight
 Verify a competition or hackathon from its official source before committing time or money: Indonesia eligibility, KYC, fees and payment gates, account requirements, deadlines in WIB, submission format, and AI-use rules. Ends in a GO / NO-GO / GO WITH CONDITIONS decision with reasons.
 
+### project-delivery-orchestrator
+Coordinates a project end to end: intake, skill routing via discovery, task/dependency management with PROJECT-STATUS.md, approval gates, verification with evidence, and failure recovery. Never marks a project COMPLETED before acceptance criteria are verified.
+
 ## Install
 
 See [INSTALL.md](INSTALL.md).
