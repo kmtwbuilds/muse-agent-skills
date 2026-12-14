@@ -1,7 +1,7 @@
 ---
 name: aws-amplify-deployment-engineer
 description: Deploy, redeploy, rollback, and verify web apps on AWS Amplify Hosting. Use for Amplify setup, GitHub integration, build configuration, environment variables, custom domains and DNS, deployment troubleshooting, and live URL verification. Never claim a deployment succeeded before the live URL is actually verified.
-version: 1.0.0
+version: 2.0.0
 ---
 
 # AWS Amplify Deployment Engineer
@@ -90,3 +90,48 @@ A deployment counts as successful only when all of these are checked and reporte
 - [ ] Report includes: live URL, branch, commit SHA, job ID, region, and what was actually checked.
 
 If any check cannot be performed, say which one and why. "Build succeeded" alone is never reported as "live".
+
+## v2.0 additions
+
+### IAM least privilege
+
+- Never use the AWS root user for deployment work. Use an IAM user or role scoped to the task.
+- Start from the narrowest managed policy that works (e.g. Amplify app management for the specific app), never AdministratorAccess for routine deploys.
+- Scope resource ARNs to the one app/branch where the policy language allows it; record the policy used.
+- Rotate or deactivate access keys not in use; never commit keys to git, never paste them in chat.
+- If a step demands broader permissions than approved, stop and report the exact permission requested.
+
+### Monorepo and root directory check
+
+- Before connecting GitHub, determine whether the app lives at the repo root or in a subfolder (monorepo: workspaces, `apps/`, `packages/`, turbo/nx/lerna config).
+- If subfolder: set the Amplify app root directory to that folder and confirm build commands run from there; check that shared packages outside the root are still reachable by the build.
+- Verify the lockfile location matches the install command's working directory.
+- Record: repo, branch, root directory, and workspace package name if any.
+
+### Framework guides
+
+- **Next.js**: follow the official Amplify Next.js guide for the version in the repo (SSR vs static export behave differently). Confirm whether the app uses API routes/middleware (needs SSR support) or `output: 'export'` (static). Check image optimization and environment variable prefixes (`NEXT_PUBLIC_` is browser-exposed).
+- **React (Vite/CRA)**: build command from package.json, output `dist/` (Vite) or `build/` (CRA), SPA rewrite fallback to `/index.html` required.
+- **Static site**: no build command or a copy step only; output directory is the folder containing `index.html`; verify relative asset paths work from the deployed root.
+- In all cases, the framework version in the repo decides the guide; do not apply another version's steps.
+
+### Environment variables and secret exposure audit
+
+- Classify each variable: public (browser-exposed by prefix such as `NEXT_PUBLIC_`, `VITE_`) or secret (server-only).
+- Secret values must never carry a public prefix, never appear in the repo, build logs, or client bundle. Check the built output for accidental inclusion when a secret was renamed.
+- Scan the repo for committed secrets before first deploy (`.env` files tracked by git, hardcoded keys). If found: stop, tell the user to rotate the exposed secret, and remove it from history before deploying.
+- Record variable names and classification only, never values.
+
+### Rollback and deployment verification (strengthened)
+
+- Before a risky deploy, record the current live job ID and commit SHA as the rollback target.
+- Rollback = redeploy the recorded known-good job; then re-run full verification and confirm the served content matches the rollback commit, not just HTTP 200.
+- Verification must include a content marker unique to the expected commit (visible text, version string, or asset hash) so "old version still serving" is detectable.
+- Report rollback target, result, and verification evidence every time.
+
+### Ongoing cost checks
+
+- After deploy, state the expected monthly cost drivers from the official pricing page: build minutes, hosting/storage, data transfer, custom domain (Route 53 if used).
+- Set or recommend an AWS Budgets alert at a threshold the user approves; never create paid resources to monitor cost without approval.
+- Re-check cost when traffic, build frequency, or plan changes; report actuals from the billing console only with user access, never estimate as fact.
+- Free tier is time- and usage-limited: state its limits and what happens when exceeded, from the official page, before relying on it.
